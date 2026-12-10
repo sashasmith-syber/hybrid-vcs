@@ -1,46 +1,75 @@
 # Makefile for Hybrid VCS project
 
-.PHONY: help install install-dev test test-cov lint format clean build upload docs serve-docs
+.PHONY: help init install install-dev test test-cov lint format clean build upload docs serve-docs serve-slides status
 
 # Default target
 help:
 	@echo "Available targets:"
-	@echo "  install      - Install the package"
-	@echo "  install-dev  - Install package with development dependencies"
-	@echo "  test         - Run tests"
-	@echo "  test-cov     - Run tests with coverage"
-	@echo "  lint         - Run linting (flake8, mypy)"
-	@echo "  format       - Format code (black, isort)"
-	@echo "  clean        - Clean build artifacts"
-	@echo "  build        - Build distribution packages"
-	@echo "  upload       - Upload to PyPI (requires credentials)"
-	@echo "  docs         - Build documentation"
-	@echo "  serve-docs   - Serve documentation locally"
-	@echo "  example-basic - Run basic example"
-	@echo "  example-advanced - Run advanced example"
+	@echo "  init          - Set up development environment (venv + dependencies)"
+	@echo "  run           - Start backend server in development mode"
+	@echo "  run-local     - Start backend server with hot reload"
+	@echo "  test          - Run tests"
+	@echo "  test-cov      - Run tests with coverage"
+	@echo "  lint          - Run linting (flake8, mypy)"
+	@echo "  format        - Format code (black, isort)"
+	@echo "  status        - Show production readiness dashboard"
+	@echo "  reset-db      - Reset development database"
+	@echo "  serve-slides  - Serve Reveal.js slides locally"
+	@echo "  clean         - Clean build artifacts"
+	@echo "  build         - Build distribution packages"
+	@echo "  upload        - Upload to PyPI (requires credentials)"
 
-# Installation
-install:
-	pip install -e .
-
-install-dev:
+# Development environment setup
+init:
+	@echo "Setting up development environment..."
+	@if [ ! -d ".venv" ]; then \
+		python3 -m venv .venv; \
+	fi
+	@. .venv/bin/activate && \
+	pip install --upgrade pip && \
+	pip install -r requirements.txt && \
 	pip install -e ".[dev,docs]"
+	@echo "✅ Development environment ready!"
+	@echo "Run: source .venv/bin/activate"
+
+# Server startup
+run:
+	@echo "Starting Hybrid VCS server..."
+	@. .venv/bin/activate && python app.py
+
+run-local: run
+
+# Status dashboard
+status:
+	python show_status.py
 
 # Testing
 test:
-	pytest tests/ -v
+	. .venv/bin/activate && pytest tests/ -v
 
 test-cov:
-	pytest tests/ -v --cov=hybrid_vcs --cov-report=html --cov-report=term
+	. .venv/bin/activate && pytest tests/ -v --cov=hybrid_vcs --cov-report=html --cov-report=term
 
 # Code quality
 lint:
-	flake8 hybrid_vcs/ tests/
-	mypy hybrid_vcs/
+	. .venv/bin/activate && flake8 hybrid_vcs/ tests/
+	. .venv/bin/activate && mypy hybrid_vcs/
 
 format:
-	black hybrid_vcs/ tests/ examples/
-	isort hybrid_vcs/ tests/ examples/
+	. .venv/bin/activate && black hybrid_vcs/ tests/ examples/
+	. .venv/bin/activate && isort hybrid_vcs/ tests/ examples/
+
+# Database management
+reset-db:
+	@echo "Resetting development database..."
+	@rm -f data/hybrid_vcs.db
+	@mkdir -p data
+	@echo "✅ Database reset complete"
+
+# Slides hosting
+serve-slides:
+	@echo "Serving Reveal.js slides on http://localhost:4173"
+	@cd slides && python -m http.server 4173
 
 # Build and distribution
 clean:
@@ -57,30 +86,3 @@ build: clean
 
 upload: build
 	python -m twine upload dist/*
-
-# Documentation
-docs:
-	cd docs && make html
-
-serve-docs:
-	cd docs/_build/html && python -m http.server 8000
-
-# Examples
-example-basic:
-	cd examples && python basic_usage.py
-
-example-advanced:
-	cd examples && python advanced_usage.py
-
-# Development workflow
-dev-setup: install-dev
-	@echo "Development environment set up successfully!"
-	@echo "Run 'make test' to run tests"
-	@echo "Run 'make example-basic' to try the basic example"
-
-# CI/CD targets
-ci-test: install-dev test-cov lint
-
-# Quick development cycle
-dev: format lint test
-	@echo "Development cycle complete!"

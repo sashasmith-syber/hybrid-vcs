@@ -1,0 +1,43 @@
+# Grafana Data Source Configuration for Supabase PostgreSQL
+# Place this file in Grafana's provisioning directory
+
+apiVersion: 1
+
+datasources:
+  - name: Supabase PostgreSQL
+    type: postgres
+    access: proxy
+    url: localhost:54322  # Local Supabase PostgreSQL port
+    database: postgres
+    user: postgres
+    secureJsonData:
+      password: your-super-secret-and-long-postgres-password
+    jsonData:
+      sslmode: disable
+      maxOpenConns: 100
+      maxIdleConns: 100
+      maxIdleConnsAuto: true
+      connMaxLifetime: 14400
+      postgresVersion: 1400
+      timescaledb: false
+    editable: true
+    isDefault: true
+
+  - name: Supabase PostgreSQL (Cloud)
+    type: postgres
+    access: proxy
+    url: ${SUPABASE_DB_HOST}:5432
+    database: postgres
+    user: postgres
+    secureJsonData:
+      password: ${SUPABASE_DB_PASSWORD}
+    jsonData:
+      sslmode: require
+      maxOpenConns: 100
+      maxIdleConns: 100
+      maxIdleConnsAuto: true
+      connMaxLifetime: 14400
+      postgresVersion: 1400
+      timescaledb: false
+    editable: true
+    isDefault: false

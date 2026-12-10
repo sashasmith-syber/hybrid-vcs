@@ -1,0 +1,193 @@
+{
+  "dashboard": {
+    "id": null,
+    "title": "Hybrid VCS - Database Monitoring",
+    "tags": ["hybrid-vcs", "database", "supabase"],
+    "timezone": "browser",
+    "schemaVersion": 36,
+    "refresh": "30s",
+    "panels": [
+      {
+        "id": 1,
+        "title": "VCS Snapshots - Hourly Activity",
+        "type": "graph",
+        "gridPos": {"h": 8, "w": 12, "x": 0, "y": 0},
+        "targets": [
+          {
+            "datasource": "Supabase PostgreSQL",
+            "rawSql": "SELECT hour, snapshot_count, total_data_size / 1024 / 1024 as size_mb FROM vcs_activity_summary WHERE hour > NOW() - INTERVAL '7 days' ORDER BY hour",
+            "format": "time_series"
+          }
+        ],
+        "yAxes": [
+          {"label": "Count", "min": 0},
+          {"label": "Size (MB)", "min": 0}
+        ],
+        "legend": {"show": true, "position": "bottom"}
+      },
+      {
+        "id": 2,
+        "title": "Spider Crawl Sessions",
+        "type": "table",
+        "gridPos": {"h": 8, "w": 12, "x": 12, "y": 0},
+        "targets": [
+          {
+            "datasource": "Supabase PostgreSQL",
+            "rawSql": "SELECT session_id, start_time, pages_crawled, pages_failed, status, total_time_seconds FROM spider_crawl_metrics ORDER BY start_time DESC LIMIT 10",
+            "format": "table"
+          }
+        ],
+        "columns": [
+          {"text": "Session ID", "value": "session_id"},
+          {"text": "Start Time", "value": "start_time"},
+          {"text": "Pages Crawled", "value": "pages_crawled"},
+          {"text": "Pages Failed", "value": "pages_failed"},
+          {"text": "Status", "value": "status"},
+          {"text": "Duration (s)", "value": "total_time_seconds"}
+        ]
+      },
+      {
+        "id": 3,
+        "title": "Compliance Status by Jurisdiction",
+        "type": "stat",
+        "gridPos": {"h": 8, "w": 8, "x": 0, "y": 8},
+        "targets": [
+          {
+            "datasource": "Supabase PostgreSQL",
+            "rawSql": "SELECT jurisdiction, total_subprocessors, dpf_certified_count, tia_completed_count, avg_risk_score FROM compliance_status_overview",
+            "format": "table"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "mappings": [
+              {"options": {"from": 0, "to": 30}, "text": "Low", "color": "green"},
+              {"options": {"from": 30, "to": 70}, "text": "Medium", "color": "yellow"},
+              {"options": {"from": 70, "to": 100}, "text": "High", "color": "red"}
+            ]
+          }
+        }
+      },
+      {
+        "id": 4,
+        "title": "Data Growth Trend",
+        "type": "graph",
+        "gridPos": {"h": 8, "w": 16, "x": 8, "y": 8},
+        "targets": [
+          {
+            "datasource": "Supabase PostgreSQL",
+            "rawSql": "SELECT day, table_name, avg_size_bytes / 1024 / 1024 as size_mb FROM data_growth_trend WHERE day > NOW() - INTERVAL '30 days' ORDER BY day",
+            "format": "time_series"
+          }
+        ],
+        "yAxes": [{"label": "Size (MB)", "min": 0}],
+        "legend": {"show": true, "position": "bottom"}
+      },
+      {
+        "id": 5,
+        "title": "System Metrics - Database Sizes",
+        "type": "gauge",
+        "gridPos": {"h": 8, "w": 8, "x": 0, "y": 16},
+        "targets": [
+          {
+            "datasource": "Supabase PostgreSQL",
+            "rawSql": "SELECT metric_name, metric_value / 1024 / 1024 as size_mb, labels->>'database' as database FROM system_metrics WHERE metric_name = 'local_db_size_bytes' AND timestamp > NOW() - INTERVAL '1 hour' ORDER BY timestamp DESC LIMIT 3",
+            "format": "table"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "min": 0,
+            "max": 1000,
+            "unit": "MB"
+          }
+        }
+      },
+      {
+        "id": 6,
+        "title": "Table Row Counts",
+        "type": "bargauge",
+        "gridPos": {"h": 8, "w": 8, "x": 8, "y": 16},
+        "targets": [
+          {
+            "datasource": "Supabase PostgreSQL",
+            "rawSql": "SELECT table_name, metric_value as row_count FROM system_metrics WHERE metric_name = 'table_row_count' AND timestamp > NOW() - INTERVAL '1 hour' ORDER BY timestamp DESC LIMIT 6",
+            "format": "table"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "min": 0,
+            "displayName": "${__field.labels.table}"
+          }
+        }
+      },
+      {
+        "id": 7,
+        "title": "High Risk Subprocessors",
+        "type": "table",
+        "gridPos": {"h": 8, "w": 8, "x": 16, "y": 16},
+        "targets": [
+          {
+            "datasource": "Supabase PostgreSQL",
+            "rawSql": "SELECT name, jurisdiction, risk_score, dpf_certified, tia_completed FROM subprocessors WHERE risk_score > 70 ORDER BY risk_score DESC LIMIT 10",
+            "format": "table"
+          }
+        ],
+        "columns": [
+          {"text": "Name", "value": "name"},
+          {"text": "Jurisdiction", "value": "jurisdiction"},
+          {"text": "Risk Score", "value": "risk_score"},
+          {"text": "DPF Certified", "value": "dpf_certified"},
+          {"text": "TIA Complete", "value": "tia_completed"}
+        ]
+      },
+      {
+        "id": 8,
+        "title": "Crawl Performance - Pages per Hour",
+        "type": "graph",
+        "gridPos": {"h": 8, "w": 12, "x": 0, "y": 24},
+        "targets": [
+          {
+            "datasource": "Supabase PostgreSQL",
+            "rawSql": "SELECT DATE_TRUNC('hour', start_time) as hour, SUM(pages_crawled) as total_pages FROM spider_sessions WHERE start_time > NOW() - INTERVAL '7 days' GROUP BY hour ORDER BY hour",
+            "format": "time_series"
+          }
+        ],
+        "yAxes": [{"label": "Pages", "min": 0}]
+      },
+      {
+        "id": 9,
+        "title": "Compliance Records Generated",
+        "type": "graph",
+        "gridPos": {"h": 8, "w": 12, "x": 12, "y": 24},
+        "targets": [
+          {
+            "datasource": "Supabase PostgreSQL",
+            "rawSql": "SELECT DATE_TRUNC('day', generated_at) as day, COUNT(*) as records, record_type FROM compliance_records WHERE generated_at > NOW() - INTERVAL '30 days' GROUP BY day, record_type ORDER BY day",
+            "format": "time_series"
+          }
+        ],
+        "yAxes": [{"label": "Records", "min": 0}],
+        "legend": {"show": true, "position": "bottom"}
+      }
+    ],
+    "time": {
+      "from": "now-7d",
+      "to": "now"
+    },
+    "templating": {
+      "list": [
+        {
+          "name": "datasource",
+          "type": "datasource",
+          "query": "postgres",
+          "current": {
+            "text": "Supabase PostgreSQL",
+            "value": "Supabase PostgreSQL"
+          }
+        }
+      ]
+    }
+  }
+}

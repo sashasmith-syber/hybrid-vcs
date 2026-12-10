@@ -1,0 +1,42 @@
+{
+  "supabase": {
+    "url": "${SUPABASE_URL}",
+    "anon_key": "${SUPABASE_ANON_KEY}",
+    "service_role_key": "${SUPABASE_SERVICE_ROLE_KEY}",
+    "db_connection": {
+      "host": "${SUPABASE_DB_HOST}",
+      "port": 5432,
+      "database": "postgres",
+      "user": "postgres",
+      "password": "${SUPABASE_DB_PASSWORD}",
+      "ssl_mode": "require"
+    }
+  },
+  "local_development": {
+    "supabase_url": "http://localhost:54321",
+    "supabase_anon_key": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0",
+    "db_host": "localhost",
+    "db_port": 54322
+  },
+  "sync_settings": {
+    "batch_size": 1000,
+    "sync_interval_seconds": 300,
+    "conflict_resolution": "timestamp_wins",
+    "enable_realtime": true,
+    "tables_to_sync": [
+      "vcs_snapshots",
+      "crawl_data",
+      "compliance_records",
+      "spider_sessions",
+      "file_commits",
+      "state_data"
+    ]
+  },
+  "storage": {
+    "buckets": {
+      "vcs_binaries": "hybrid-vcs-binaries",
+      "crawl_assets": "spider-crawl-assets",
+      "compliance_docs": "compliance-documents"
+    }
+  }
+}

@@ -1,0 +1,259 @@
+# Docker Compose for Local Supabase Stack
+# Use this for local development and testing before connecting to cloud Supabase
+
+version: '3.8'
+
+services:
+  # PostgreSQL Database
+  db:
+    image: supabase/postgres:15.1.0.117
+    container_name: supabase-db
+    ports:
+      - "54322:5432"
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: your-super-secret-and-long-postgres-password
+      POSTGRES_DB: postgres
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./database/supabase_schema.sql:/docker-entrypoint-initdb.d/01_schema.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - supabase_network
+
+  # Supabase Studio (Web UI)
+  studio:
+    image: supabase/studio:20240101-8a2b5c3
+    container_name: supabase-studio
+    ports:
+      - "54323:3000"
+    environment:
+      STUDIO_PG_META_URL: http://meta:8080
+      POSTGRES_PASSWORD: your-super-secret-and-long-postgres-password
+      DEFAULT_ORGANIZATION: Hybrid VCS
+      DEFAULT_PROJECT: hybrid-vcs-local
+      DEFAULT_REGION: local
+    depends_on:
+      - db
+      - meta
+    networks:
+      - supabase_network
+
+  # PostgREST (REST API)
+  rest:
+    image: postgrest/postgrest:v11.2.0
+    container_name: supabase-rest
+    ports:
+      - "54321:3000"
+    environment:
+      PGRST_DB_URI: postgres://postgres:your-super-secret-and-long-postgres-password@db:5432/postgres
+      PGRST_DB_SCHEMAS: public
+      PGRST_DB_ANON_ROLE: anon
+      PGRST_JWT_SECRET: your-super-secret-jwt-token-with-at-least-32-characters-long
+    depends_on:
+      - db
+    networks:
+      - supabase_network
+
+  # Realtime (WebSocket subscriptions)
+  realtime:
+    image: supabase/realtime:v2.25.50
+    container_name: supabase-realtime
+    ports:
+      - "54324:4000"
+    environment:
+      PORT: 4000
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_USER: postgres
+      DB_PASSWORD: your-super-secret-and-long-postgres-password
+      DB_NAME: postgres
+      DB_SSL: "false"
+      JWT_SECRET: your-super-secret-jwt-token-with-at-least-32-characters-long
+      SECRET_KEY_BASE: your-super-secret-key-base-with-at-least-64-characters-long-for-encryption-purposes
+    depends_on:
+      - db
+    networks:
+      - supabase_network
+
+  # Storage (S3-compatible)
+  storage:
+    image: supabase/storage-api:v0.43.11
+    container_name: supabase-storage
+    ports:
+      - "54325:5000"
+    environment:
+      ANON_KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0
+      SERVICE_KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImV4cCI6MTk4MzgxMjk5Nn0.EBGM8tHklT6A6DGm4jEJ6T1j1z8v4F3R8qQ5w7e9y2A
+      POSTGREST_URL: http://rest:3000
+      PGRST_JWT_SECRET: your-super-secret-jwt-token-with-at-least-32-characters-long
+      DATABASE_URL: postgres://postgres:your-super-secret-and-long-postgres-password@db:5432/postgres
+      FILE_SIZE_LIMIT: 52428800
+      STORAGE_BACKEND: file
+      FILE_STORAGE_PATH_PATH: /var/lib/storage
+      TENANT_ID: stub
+      REGION: local
+      GLOBAL_S3_BUCKET: stub
+    volumes:
+      - storage_data:/var/lib/storage
+    depends_on:
+      - db
+      - rest
+    networks:
+      - supabase_network
+
+  # Auth (GoTrue)
+  auth:
+    image: supabase/gotrue:v2.139.0
+    container_name: supabase-auth
+    ports:
+      - "54326:9999"
+    environment:
+      GOTRUE_API_HOST: 0.0.0.0
+      GOTRUE_API_PORT: 9999
+      GOTRUE_DB_DRIVER: postgres
+      GOTRUE_DB_DATABASE_URL: postgres://postgres:your-super-secret-and-long-postgres-password@db:5432/postgres?search_path=auth
+      GOTRUE_SITE_URL: http://localhost:3000
+      GOTRUE_URI_ALLOW_LIST: "*"
+      GOTRUE_DISABLE_SIGNUP: "false"
+      GOTRUE_JWT_SECRET: your-super-secret-jwt-token-with-at-least-32-characters-long
+      GOTRUE_JWT_EXP: 3600
+      GOTRUE_EXTERNAL_EMAIL_ENABLED: "true"
+      GOTRUE_MAILER_AUTOCONFIRM: "true"
+      GOTRUE_SMTP_ADMIN_EMAIL: admin@example.com
+      GOTRUE_SMTP_HOST: mail
+      GOTRUE_SMTP_PORT: 2500
+      GOTRUE_SMTP_USER: admin
+      GOTRUE_SMTP_PASS: admin
+      GOTRUE_SMTP_SENDER_NAME: admin@example.com
+    depends_on:
+      - db
+    networks:
+      - supabase_network
+
+  # Meta (Database management)
+  meta:
+    image: supabase/postgres-meta:v0.75.0
+    container_name: supabase-meta
+    ports:
+      - "54327:8080"
+    environment:
+      PG_META_PORT: 8080
+      PG_META_DB_HOST: db
+      PG_META_DB_PORT: 5432
+      PG_META_DB_NAME: postgres
+      PG_META_DB_USER: postgres
+      PG_META_DB_PASSWORD: your-super-secret-and-long-postgres-password
+    depends_on:
+      - db
+    networks:
+      - supabase_network
+
+  # Pooler (Connection pooling)
+  pooler:
+    image: supabase/supavisor:1.1.49
+    container_name: supabase-pooler
+    ports:
+      - "54328:5432"
+      - "54329:6543"
+    environment:
+      POOLER_PROXY_PORT_TRANSACTION: 6543
+      POOLER_PROXY_PORT_SESSION: 5432
+      POOLER_DEFAULT_POOL_SIZE: 20
+      POOLER_MAX_CLIENT_CONN: 100
+      POOLER_TENANT_ID: local
+      POOTER_LOG_LEVEL: info
+      DATABASE_URL: postgres://postgres:your-super-secret-and-long-postgres-password@db:5432/postgres
+    depends_on:
+      - db
+    networks:
+      - supabase_network
+
+  # Hybrid VCS Sync Service
+  sync-service:
+    build:
+      context: .
+      dockerfile: Dockerfile.sync
+    container_name: hybrid-vcs-sync
+    environment:
+      SUPABASE_URL: http://rest:3000
+      SUPABASE_ANON_KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0
+      SUPABASE_SERVICE_ROLE_KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImV4cCI6MTk4MzgxMjk5Nn0.EBGM8tHklT6A6DGm4jEJ6T1j1z8v4F3R8qQ5w7e9y2A
+      SYNC_MODE: continuous
+      SYNC_INTERVAL: 300
+    volumes:
+      - ./hybrid_repo:/app/hybrid_repo
+      - ./spider_data.db:/app/spider_data.db
+      - ./compliance.db:/app/compliance.db
+    depends_on:
+      - db
+      - rest
+    networks:
+      - supabase_network
+    restart: unless-stopped
+
+  # Grafana (using Disk D path)
+  grafana:
+    image: grafana/grafana:10.3.1
+    container_name: hybrid-vcs-grafana
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_PATHS_DATA=/var/lib/grafana/data
+      - GF_PATHS_LOGS=/var/lib/grafana/logs
+      - GF_PATHS_PLUGINS=/var/lib/grafana/plugins
+      - GF_PATHS_PROVISIONING=/etc/grafana/provisioning
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+      - GF_SECURITY_ALLOW_EMBEDDING=true
+      - GF_ANALYTICS_REPORTING_ENABLED=false
+      - GF_AUTH_ANONYMOUS_ENABLED=true
+      - GF_AUTH_ANONYMOUS_ORG_NAME=Main Org.
+      - GF_AUTH_ANONYMOUS_ORG_ROLE=Viewer
+      - GF_INSTALL_PLUGINS=grafana-clock-panel,grafana-simple-json-datasource
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./monitoring/grafana_dashboard.json:/etc/grafana/provisioning/dashboards/hybrid-vcs/hybrid_vcs_dashboard.json:ro
+      - ./monitoring/datasource.yaml:/etc/grafana/provisioning/datasources/supabase.yaml:ro
+    depends_on:
+      - db
+    networks:
+      - supabase_network
+    restart: unless-stopped
+
+  # Prometheus (Metrics collection)
+  prometheus:
+    image: prom/prometheus:v2.49.1
+    container_name: hybrid-vcs-prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+      - '--web.console.libraries=/usr/share/prometheus/console_libraries'
+      - '--web.console.templates=/usr/share/prometheus/consoles'
+      - '--web.enable-lifecycle'
+    networks:
+      - supabase_network
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+    driver: local
+  storage_data:
+    driver: local
+  grafana_data:
+    driver: local
+  prometheus_data:
+    driver: local
+
+networks:
+  supabase_network:
+    driver: bridge

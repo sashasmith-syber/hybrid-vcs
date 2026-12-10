@@ -1,0 +1,480 @@
+{
+  "subprocessors": [
+    {
+      "id": 1,
+      "name": "Amazon Web Services",
+      "legal_name": "Amazon Web Services, Inc.",
+      "address": "410 Terry Avenue North, Seattle, WA 98109-5210",
+      "jurisdiction": "United States",
+      "entity_type": "subprocessor",
+      "services_provided": [
+        "Cloud hosting",
+        "Database hosting",
+        "Storage"
+      ],
+      "data_categories_processed": [
+        "content",
+        "metadata",
+        "usage",
+        "technical"
+      ],
+      "dpf_certified": true,
+      "dpf_certification_url": "https://aws.amazon.com/blogs/security/aws-and-eu-data-transfers-strengthened-commitments-to-protect-customer-data/",
+      "tia_completed": false,
+      "tia_date": "",
+      "created_at": "2026-02-23T19:59:47.662777",
+      "updated_at": "2026-02-23T19:59:47.662789"
+    },
+    {
+      "id": 9,
+      "name": "Cloudflare",
+      "legal_name": "Cloudflare, Inc.",
+      "address": "101 Townsend St, San Francisco, CA 94107",
+      "jurisdiction": "United States",
+      "entity_type": "subprocessor",
+      "services_provided": [
+        "CDN",
+        "DDoS protection",
+        "Edge computing",
+        "Application hosting"
+      ],
+      "data_categories_processed": [
+        "technical",
+        "usage",
+        "metadata"
+      ],
+      "dpf_certified": true,
+      "dpf_certification_url": "https://www.cloudflare.com/trust-hub/gdpr/",
+      "tia_completed": false,
+      "tia_date": "",
+      "created_at": "2026-02-23T19:59:47.797486",
+      "updated_at": "2026-02-23T19:59:47.797498"
+    },
+    {
+      "id": 3,
+      "name": "Fly.io",
+      "legal_name": "Fly.io, Inc",
+      "address": "321 N Clark St, Chicago, Illinois",
+      "jurisdiction": "United States",
+      "entity_type": "subprocessor",
+      "services_provided": [
+        "Real-time processing",
+        "Edge computing"
+      ],
+      "data_categories_processed": [
+        "content",
+        "technical"
+      ],
+      "dpf_certified": false,
+      "dpf_certification_url": "https://fly.io/docs/reference/secrets/",
+      "tia_completed": false,
+      "tia_date": "",
+      "created_at": "2026-02-23T19:59:47.696437",
+      "updated_at": "2026-02-23T19:59:47.696445"
+    },
+    {
+      "id": 2,
+      "name": "Google Cloud",
+      "legal_name": "Google, LLC",
+      "address": "1600 Amphitheatre Parkway Mountain View, CA 94043",
+      "jurisdiction": "United States",
+      "entity_type": "subprocessor",
+      "services_provided": [
+        "Analytics",
+        "BigQuery",
+        "Cloud services"
+      ],
+      "data_categories_processed": [
+        "usage",
+        "metadata",
+        "technical"
+      ],
+      "dpf_certified": true,
+      "dpf_certification_url": "https://services.google.com/fh/files/misc/safeguards_for_international_data_transfers_with_google_cloud.pdf",
+      "tia_completed": false,
+      "tia_date": "",
+      "created_at": "2026-02-23T19:59:47.680278",
+      "updated_at": "2026-02-23T19:59:47.680285"
+    },
+    {
+      "id": 4,
+      "name": "HubSpot",
+      "legal_name": "Hubspot, Inc",
+      "address": "25 First Street, 2nd Floor, Cambridge, MA 02141",
+      "jurisdiction": "United States",
+      "entity_type": "subprocessor",
+      "services_provided": [
+        "CRM",
+        "Marketing automation",
+        "Customer support"
+      ],
+      "data_categories_processed": [
+        "contact",
+        "communications",
+        "usage"
+      ],
+      "dpf_certified": true,
+      "dpf_certification_url": "https://legal.hubspot.com/security",
+      "tia_completed": false,
+      "tia_date": "",
+      "created_at": "2026-02-23T19:59:47.712421",
+      "updated_at": "2026-02-23T19:59:47.712432"
+    },
+    {
+      "id": 5,
+      "name": "Notion",
+      "legal_name": "Notion Labs, Inc",
+      "address": "548 Market St Suite 74567 San Francisco, CA 94104",
+      "jurisdiction": "United States",
+      "entity_type": "subprocessor",
+      "services_provided": [
+        "Documentation",
+        "Knowledge management"
+      ],
+      "data_categories_processed": [
+        "content",
+        "metadata"
+      ],
+      "dpf_certified": false,
+      "dpf_certification_url": "https://www.notion.so/Transfer-Impact-Assessment-Information-77d5463434bb4c9eb80371bb56c0f2c1",
+      "tia_completed": false,
+      "tia_date": "",
+      "created_at": "2026-02-23T19:59:47.729097",
+      "updated_at": "2026-02-23T19:59:47.729105"
+    },
+    {
+      "id": 7,
+      "name": "Sentry",
+      "legal_name": "Functional Software, Inc d/b/a Sentry",
+      "address": "45 Fremont Street, 8th Floor, San Francisco, CA 94105",
+      "jurisdiction": "United States",
+      "entity_type": "subprocessor",
+      "services_provided": [
+        "Error tracking",
+        "Performance monitoring"
+      ],
+      "data_categories_processed": [
+        "technical",
+        "usage",
+        "metadata"
+      ],
+      "dpf_certified": true,
+      "dpf_certification_url": "https://sentry.io/legal/dpa/",
+      "tia_completed": false,
+      "tia_date": "",
+      "created_at": "2026-02-23T19:59:47.762814",
+      "updated_at": "2026-02-23T19:59:47.762826"
+    },
+    {
+      "id": 6,
+      "name": "Slack",
+      "legal_name": "Slack Technologies, LLC",
+      "address": "500 Howard Street San Francisco, CA 94105",
+      "jurisdiction": "United States",
+      "entity_type": "subprocessor",
+      "services_provided": [
+        "Team communication",
+        "Collaboration"
+      ],
+      "data_categories_processed": [
+        "communications",
+        "contact",
+        "usage"
+      ],
+      "dpf_certified": true,
+      "dpf_certification_url": "https://a.slack-edge.com/df18e75/marketing/downloads/compliance/22SLA0237-Transfer-Impact-Assessment-White-Paper-MC-FIN.pdf",
+      "tia_completed": false,
+      "tia_date": "",
+      "created_at": "2026-02-23T19:59:47.745995",
+      "updated_at": "2026-02-23T19:59:47.746008"
+    },
+    {
+      "id": 8,
+      "name": "Stripe",
+      "legal_name": "Stripe, Inc.",
+      "address": "354 Oyster Point Blvd South San Francisco, CA 94080",
+      "jurisdiction": "United States",
+      "entity_type": "processor",
+      "services_provided": [
+        "Payment processing",
+        "Billing"
+      ],
+      "data_categories_processed": [
+        "payment",
+        "contact",
+        "billing"
+      ],
+      "dpf_certified": true,
+      "dpf_certification_url": "https://stripe.com/gb/legal/privacy-center#international-data-transfers",
+      "tia_completed": false,
+      "tia_date": "",
+      "created_at": "2026-02-23T19:59:47.780744",
+      "updated_at": "2026-02-23T19:59:47.780759"
+    },
+    {
+      "id": 10,
+      "name": "Supabase Singapore",
+      "legal_name": "Supabase Pte. Ltd",
+      "address": "65 CHULIA STREET, #38-02/03, OCBC CENTRE, Singapore 049513",
+      "jurisdiction": "Singapore",
+      "entity_type": "controller",
+      "services_provided": [
+        "Regional operations",
+        "Customer support"
+      ],
+      "data_categories_processed": [
+        "contact",
+        "usage",
+        "metadata"
+      ],
+      "dpf_certified": false,
+      "dpf_certification_url": "",
+      "tia_completed": false,
+      "tia_date": "",
+      "created_at": "2026-02-23T19:59:47.813920",
+      "updated_at": "2026-02-23T19:59:47.813928"
+    }
+  ],
+  "data_processing_activities": [
+    {
+      "id": 1,
+      "name": "Database Hosting Services",
+      "description": "Provision of hosting services for applications and software services",
+      "purpose": "service_provision",
+      "legal_basis": "contract",
+      "data_categories": [
+        "content",
+        "metadata",
+        "technical",
+        "authentication"
+      ],
+      "data_subjects": [
+        "end_users",
+        "authorized_users"
+      ],
+      "retention_period": "Duration of service agreement plus 30 days",
+      "security_measures": [
+        "AES-256 encryption at rest",
+        "TLS 1.2 in transit",
+        "FIPS 140-2 HSM key storage"
+      ],
+      "created_at": "2026-02-23T19:59:47.912274",
+      "updated_at": "2026-02-23T19:59:47.912282"
+    },
+    {
+      "id": 3,
+      "name": "IT and Customer Support",
+      "description": "Technical support and customer service",
+      "purpose": "it_support",
+      "legal_basis": "legitimate_interests",
+      "data_categories": [
+        "contact",
+        "communications",
+        "usage",
+        "technical"
+      ],
+      "data_subjects": [
+        "customers",
+        "end_users"
+      ],
+      "retention_period": "7 years for support tickets",
+      "security_measures": [
+        "Access controls",
+        "Audit logging",
+        "Data minimization"
+      ],
+      "created_at": "2026-02-23T19:59:47.948625",
+      "updated_at": "2026-02-23T19:59:47.948639"
+    },
+    {
+      "id": 4,
+      "name": "Service Analytics",
+      "description": "Analytics and improvement of services",
+      "purpose": "analytics",
+      "legal_basis": "legitimate_interests",
+      "data_categories": [
+        "usage",
+        "technical",
+        "metadata"
+      ],
+      "data_subjects": [
+        "end_users"
+      ],
+      "retention_period": "1 year for analytics data",
+      "security_measures": [
+        "Anonymization",
+        "Aggregation",
+        "Access controls"
+      ],
+      "created_at": "2026-02-23T19:59:47.966061",
+      "updated_at": "2026-02-23T19:59:47.966076"
+    },
+    {
+      "id": 2,
+      "name": "User Authentication",
+      "description": "Authentication and access management for authorized users",
+      "purpose": "user_access",
+      "legal_basis": "contract",
+      "data_categories": [
+        "authentication",
+        "contact",
+        "usage"
+      ],
+      "data_subjects": [
+        "authorized_users",
+        "employees",
+        "contractors"
+      ],
+      "retention_period": "Duration of employment/contract plus 1 year",
+      "security_measures": [
+        "Password hashing",
+        "MFA",
+        "Session management",
+        "Access logging"
+      ],
+      "created_at": "2026-02-23T19:59:47.931343",
+      "updated_at": "2026-02-23T19:59:47.931356"
+    }
+  ],
+  "data_transfers": [
+    {
+      "id": 2,
+      "source_jurisdiction": "European Union",
+      "destination_jurisdiction": "Singapore",
+      "transfer_mechanism": "scc_module_two",
+      "mechanism_details": "Standard Contractual Clauses Module Two (Controller to Processor)",
+      "data_categories": [
+        "contact",
+        "usage",
+        "metadata"
+      ],
+      "subprocessors_involved": [
+        10
+      ],
+      "risk_assessment": "TIA completed 2025-03-14",
+      "mitigating_measures": [
+        "PDPA compliance verification",
+        "Contractual safeguards",
+        "Regional data residency where applicable"
+      ],
+      "tia_reference": "SUPABASE-TIA-2025-001",
+      "created_at": "2026-02-23T19:59:48.002888"
+    },
+    {
+      "id": 1,
+      "source_jurisdiction": "European Union",
+      "destination_jurisdiction": "United States",
+      "transfer_mechanism": "scc_module_two",
+      "mechanism_details": "Standard Contractual Clauses Module Two (Controller to Processor)",
+      "data_categories": [
+        "content",
+        "metadata",
+        "authentication",
+        "usage"
+      ],
+      "subprocessors_involved": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "risk_assessment": "TIA completed 2025-03-14",
+      "mitigating_measures": [
+        "Encryption in transit (TLS 1.2)",
+        "Encryption at rest (AES-256)",
+        "DPF certification verification",
+        "Subprocessor due diligence",
+        "Contractual safeguards"
+      ],
+      "tia_reference": "SUPABASE-TIA-2025-001",
+      "created_at": "2026-02-23T19:59:47.985261"
+    }
+  ],
+  "risk_assessments": [
+    {
+      "id": 2,
+      "assessment_type": "transfer",
+      "entity_id": 10,
+      "entity_type": "subprocessor",
+      "risk_factors": [
+        {
+          "name": "Jurisdiction",
+          "risk": "medium",
+          "description": "Singapore PDPA with some surveillance laws"
+        },
+        {
+          "name": "Data sensitivity",
+          "risk": "medium",
+          "description": "Operational and support data"
+        },
+        {
+          "name": "Legal framework",
+          "risk": "low",
+          "description": "Comprehensive PDPA with enforcement"
+        },
+        {
+          "name": "Volume",
+          "risk": "low",
+          "description": "Limited data volume"
+        }
+      ],
+      "risk_score": 30,
+      "risk_level": "medium",
+      "mitigating_measures": [
+        "Monitor PDPA amendments",
+        "Review subprocessor agreements",
+        "Assess data residency options"
+      ],
+      "residual_risk_score": 15,
+      "assessment_date": "2026-02-23T19:59:48.040485",
+      "reviewed_by": "Data Protection Officer",
+      "next_review_date": "2025-09-14"
+    },
+    {
+      "id": 1,
+      "assessment_type": "transfer",
+      "entity_id": 1,
+      "entity_type": "subprocessor",
+      "risk_factors": [
+        {
+          "name": "Jurisdiction",
+          "risk": "medium",
+          "description": "US jurisdiction with FISA 702"
+        },
+        {
+          "name": "Data sensitivity",
+          "risk": "high",
+          "description": "Hosts customer databases"
+        },
+        {
+          "name": "DPF certification",
+          "risk": "low",
+          "description": "Certified to EU-US DPF"
+        },
+        {
+          "name": "Encryption",
+          "risk": "low",
+          "description": "Strong encryption at rest and in transit"
+        }
+      ],
+      "risk_score": 35,
+      "risk_level": "medium",
+      "mitigating_measures": [
+        "Verify DPF certification status quarterly",
+        "Monitor for transparency reports",
+        "Review encryption key management",
+        "Maintain updated SCCs"
+      ],
+      "residual_risk_score": 20,
+      "assessment_date": "2026-02-23T19:59:48.017594",
+      "reviewed_by": "Data Protection Officer",
+      "next_review_date": "2025-09-14"
+    }
+  ],
+  "generated_at": "2026-02-23T19:59:48.307973"
+}

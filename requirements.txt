@@ -4,9 +4,23 @@ zstandard>=0.22.0
 
 # Database
 # sqlite3 is included in Python standard library
+psycopg2-binary>=2.9.9  # PostgreSQL adapter for Supabase
+
+# Supabase Integration
+supabase>=2.0.0  # Supabase client
+postgrest-py>=0.14.0  # REST client for PostgREST
+realtime>=1.0.0  # Realtime subscriptions
+storage3>=0.6.0  # Storage client
+
+# Web & API
+aiohttp>=3.9.0  # Async HTTP client (used by spider)
+aiofiles>=23.0.0  # Async file operations
 
 # Utilities
 typing-extensions>=4.8.0
+python-dotenv>=1.0.0  # Environment variable management
+tenacity>=8.2.0  # Retry logic for resilient connections
+
 
 # Development dependencies (optional)
 pytest>=7.4.0

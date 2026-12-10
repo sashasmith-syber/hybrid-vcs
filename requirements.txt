@@ -7,10 +7,8 @@ zstandard>=0.22.0
 psycopg2-binary>=2.9.9  # PostgreSQL adapter for Supabase
 
 # Supabase Integration
+# The supabase client bundles postgrest, realtime, storage3 and gotrue
 supabase>=2.0.0  # Supabase client
-postgrest-py>=0.14.0  # REST client for PostgREST
-realtime>=1.0.0  # Realtime subscriptions
-storage3>=0.6.0  # Storage client
 
 # Web & API
 aiohttp>=3.9.0  # Async HTTP client (used by spider)

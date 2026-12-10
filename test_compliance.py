@@ -6,6 +6,10 @@ Quick test of compliance modules without importing the full hybrid_vcs package.
 import sys
 import os
 
+# Windows consoles default to cp1252; test output uses emoji
+if sys.platform == "win32":
+    sys.stdout.reconfigure(encoding="utf-8")
+
 # Add parent directory to path for direct imports
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'hybrid_vcs'))

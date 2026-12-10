@@ -1,40 +1,49 @@
-- `compression.py` - zstd compression utilities
-
 # Project Overview Report - Hybrid VCS + Comet Extension
+
+_Regenerated after recovery (branch `recovery`). Reflects the actual working tree._
 
 ## Backend Architecture Overview
 
 **Location:** Repository root (`/`)
 **Language:** Python 3.8+
-**Type:** Version control system with SQLite state management
+**Type:** Version control system with SQLite state management + compliance platform
 
 ### Core Components
 
-- **`hybrid_vcs/`** - Main package with core VCS functionality
+- **`hybrid_vcs/`** - Main package
   - `core.py` - Main HybridVCS class with save/load operations
   - `git_manager.py` - Git operations and LFS support
-  - `database_manager.py` - SQLite connection pooling
+  - `database_manager.py` - SQLite connection pooling (thread-safe, Row factory)
   - `compression.py` - Zstandard compression utilities
-  - `web_server.py` - REST API server for extension
-  - `__init__.py` - Package exports
+  - `web_server.py` - REST API server for the extension (port 8081)
+  - `config.py`, `cli.py`, `__init__.py`
+
+### Compliance Platform (recreated during recovery)
+
+- `hybrid_vcs/compliance_database.py` - SQLite compliance store + master data
+- `hybrid_vcs/tia_importer.py` - Supabase TIA template / JSON / CSV importers
+- `hybrid_vcs/compliance_reports.py` - TIA generator (json/markdown/html), dashboard, gap analysis
+- `hybrid_vcs/compliance_cli.py` - `python -m hybrid_vcs.compliance_cli`
+- `hybrid_vcs/compliance_web.py` - Dashboard/API server (port 8082)
+- `examples/compliance_demo.py` - End-to-end demo
 
 ### Entry Points
 
-- **`app.py`** - Main server startup script
-- **`run_local.py`** - Development server with env loading
-- **`hybrid_vcs/cli.py`** - Command-line interface (`hybrid-vcs` command)
+- **`app.py`** - Main server startup (localhost:8081)
+- **`run_local.py`** - Dev server with `.env` loading (`HYBRID_VCS_HOST`/`HYBRID_VCS_PORT`)
+- **`hybrid_vcs/cli.py`** - `hybrid-vcs` / `hvcs` console commands
 
-### Configuration & Environment
+### Additional Subsystems (newer local work, not in origin/master)
 
-- **`.env.example`** - Environment template
-- **`pyproject.toml`** - Build and dependency config
-- **`requirements.txt`** - Core dependencies
-- **`Makefile`** - Development tasks
+- **Spider/crawler:** `spider_entity.py`, `deploy_spider.py`, `spider_config.json` (ports 8080/9090)
+- **Supabase integration:** `database/` (schema + sync service), `scripts/migrate_to_supabase.py`, `docker-compose.supabase.yml`
+- **Monitoring:** `monitoring/` Grafana dashboard + datasource
+- **Prototype:** `hybrid_vcs_original.py` (monolithic predecessor of the package)
 
 ### Tests & Examples
 
-- **`tests/`** - Pytest test suite (25 tests)
-- **`examples/`** - Usage demonstrations
+- **`tests/`** - Pytest suite (25 tests, all passing)
+- **`examples/`** - basic_usage.py, advanced_usage.py, compliance_demo.py
 
 ## Extension Architecture Overview
 
@@ -42,77 +51,28 @@
 **Type:** Chrome Manifest V3 extension
 **Purpose:** Browser-based web content versioning
 
-### Core Components
-
-- **`manifest.json`** - Extension manifest and permissions
-- **`background.js`** - Service worker handling API communication
-- **`content.js`** - Content script for page interaction
-- **`popup.html/js`** - Extension popup interface
-- **`history.html/js`** - History viewer interface
-- **`config.js`** - Configuration management
-
-### Assets & Build
-
-- **`icons/`** - PNG icons (16x16, 32x32, 48x48, 128x128)
-- **`generate_icons.py`** - Icon generation script
-- **`icon.svg`** - Source SVG icon
-
-### Documentation
-
-- **`README.md`** - Extension setup and usage
-- **Audit/Test reports** - Various analysis documents
+- `manifest.json`, `background.js`, `content.js`, `popup.html/js`, `history.html/js`
+- `icons/`, `generate_icons.py`, plus audit/security reports and README
 
 ## Backend-Extension Integration Points
 
-### API Communication
-
 - **Base URL:** `http://localhost:8081`
-- **Endpoints:**
-  - `GET /health` - Health check
-  - `POST /api/save-page` - Save webpage content
-  - `POST /api/save-selection` - Save text selection
-  - `POST /api/save-link` - Save link
-  - `GET /api/history` - Get content history
-  - `GET /api/versions/{commit}` - Get version details
+- `GET /health`, `POST /api/save-page`, `POST /api/save-selection`, `POST /api/save-link`,
+  `GET /api/history`, `GET /api/versions/{commit}` - all verified working (smoke-tested)
 
-### Data Flow
+## Resolved Issues (recovery)
 
-1. **User action** in browser (click extension, select text)
-2. **Content script** extracts page/selection data
-3. **Background script** sends to backend API
-4. **Backend** processes and stores in Hybrid VCS
-5. **Response** sent back with commit hash
+1. `hybrid_vcs/`, `tests/`, `examples/`, `comet-browser-extension/`, `slides/` restored from `origin/master`
+2. Compliance modules recreated from `compliance_data.db` schema/data (were never committed)
+3. Windows cp1252 emoji crashes fixed in `app.py`, `run_local.py`, `test_compliance.py`
+4. `DatabaseManager` thread-safety (lock + `check_same_thread=False` + `sqlite3.Row`)
+5. `GitManager` unborn-HEAD handling in `get_current_branch` / `get_commit_history`
+6. Git `safe.directory` exceptions added for this drive
+7. `test_compression.py` CRLF fixture fixed (`newline=""`)
 
-### Configuration Sync
+## Known Inconsistencies (remaining)
 
-- **Backend:** Environment variables (`HYBRID_VCS_HOST`, `HYBRID_VCS_PORT`)
-- **Extension:** Chrome storage API (environment, API endpoint)
-
-## Inconsistencies Noted
-
-### Port Configuration
-
-- **Manifest.json:** References `http://localhost:8080/*`
-- **Background.js:** Uses `http://localhost:8081`
-- **app.py:** Defaults to port 8081
-- **run_local.py:** Uses port 8081
-
-**Issue:** Manifest has outdated port reference
-
-### Environment Handling
-
-- **Backend:** Uses `.env` file loading in `run_local.py`
-- **Extension:** No environment file support
-- **Issue:** Inconsistent configuration mechanisms
-
-### Documentation
-
-- **Backend README:** Comprehensive but verbose
-- **Extension README:** Technical but lacks user onboarding
-- **Issue:** Different documentation styles and completeness
-
-### Development Workflow
-
-- **Backend:** Has Makefile with comprehensive targets
-- **Extension:** No build/test automation
-- **Issue:** Asymmetric development tooling
+- **Extension manifest** references `http://localhost:8080/*` while backend runs on 8081
+- **mypy**: 90+ pre-existing errors in legacy modules (new compliance modules are clean)
+- **`hybrid-vcs/`** (separate Azure-scaffolded project dir) is untracked and unrelated
+- Old GitHub remote `sashasmith-syber/hybrid-vcs-core-` is deleted; repo needs recreation

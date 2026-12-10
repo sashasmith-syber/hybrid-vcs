@@ -7,6 +7,10 @@ import logging
 import time
 import sys
 
+# Windows consoles default to cp1252; startup output uses emoji
+if sys.platform == "win32":
+    sys.stdout.reconfigure(encoding="utf-8")
+
 from hybrid_vcs import create_server
 
 def main():

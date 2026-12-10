@@ -9,6 +9,10 @@ import sys
 import logging
 from pathlib import Path
 
+# Windows consoles default to cp1252; startup output uses emoji
+if sys.platform == "win32":
+    sys.stdout.reconfigure(encoding="utf-8")
+
 # Add the project root to Python path
 project_root = Path(__file__).parent
 sys.path.insert(0, str(project_root))

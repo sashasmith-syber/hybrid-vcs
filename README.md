@@ -12,8 +12,8 @@ Get Hybrid VCS running locally in under a minute:
 
 ```bash
 # 1. Clone and setup
-git clone https://github.com/sashasmith-syber/hybrid-vcs-core-.git
-cd hybrid-vcs-project
+git clone https://github.com/sashasmith-syber/hybrid-vcs.git
+cd hybrid-vcs
 
 # 2. Create environment and install
 make init
@@ -64,11 +64,6 @@ python examples/list_recent_captures.py
 
 - **Recent captures display** - Terminal output showing saved content
   ![Recent captures](docs/img/recent-captures.png)
-
-*To generate these screenshots for documentation:*
-- Open Chrome with Comet extension loaded, capture the popup UI
-- Use browser dev tools or curl output for health endpoint
-- Run the list_recent_captures.py script and capture terminal output
 
 ## Known Limitations
 

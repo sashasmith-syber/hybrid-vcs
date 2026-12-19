@@ -7,7 +7,7 @@ import hashlib
 import json
 import logging
 from datetime import datetime
-from typing import Optional, Dict, Any, List
+from typing import Optional, Dict, Any, List, cast
 from concurrent.futures import ProcessPoolExecutor
 from functools import lru_cache
 
@@ -29,14 +29,14 @@ class HybridVCS:
     - Telemetry and feedback tracking
     """
     
-    def __init__(self, config: Dict[str, Any] = None):
+    def __init__(self, config: Optional[Dict[str, Any]] = None):
         """
         Initialize the Hybrid VCS.
         
         Args:
             config: Configuration dictionary (uses default CONFIG if None)
         """
-        self.config = config or CONFIG.copy()
+        self.config: Dict[str, Any] = config if config is not None else cast(Dict[str, Any], CONFIG.copy())
         self.logger = logging.getLogger(__name__)
         
         # Ensure directories exist
@@ -131,7 +131,7 @@ class HybridVCS:
             conn.commit()
 
         self.logger.info(f"Version saved with commit hash: {commit.hexsha}")
-        return commit.hexsha
+        return str(commit.hexsha)
 
     def save_state(self, key: str, value: Dict[str, Any]):
         """
@@ -177,11 +177,12 @@ class HybridVCS:
             result = cursor.execute("SELECT data FROM state WHERE key = ?", (key,)).fetchone()
             if result:
                 self.logger.debug(f"State loaded: {key}")
-                return json.loads(result[0].decode())
+                loaded: Dict[str, Any] = json.loads(result[0].decode())
+                return loaded
             return None
 
-    def record_feedback(self, severity: int, category: str, params: Dict[str, Any], 
-                       commit_hash: Optional[str] = None):
+    def record_feedback(self, severity: int, category: str, params: Dict[str, Any],
+                        commit_hash: Optional[str] = None):
         """
         Record telemetry linked to Git commit.
         
@@ -464,17 +465,18 @@ class HybridVCS:
 
         for row in results:
             try:
-                content_data = json.loads(row['data'].decode('utf-8'))
+                key, raw_data, created_at = row[0], row[1], row[2]
+                content_data = json.loads(raw_data.decode('utf-8'))
                 history.append({
-                    'id': row['key'],
+                    'id': key,
                     'type': content_data.get('type', 'unknown'),
                     'title': content_data.get('title', ''),
                     'url': content_data.get('url', ''),
-                    'timestamp': row['created_at'],
-                    'commit_hash': row['key'].split('_', 1)[1] if '_' in row['key'] else '',
+                    'timestamp': created_at,
+                    'commit_hash': key.split('_', 1)[1] if '_' in key else '',
                     'data': content_data
                 })
-            except (json.JSONDecodeError, KeyError, UnicodeDecodeError):
+            except (json.JSONDecodeError, KeyError, IndexError, UnicodeDecodeError):
                 continue
 
         return history
@@ -496,7 +498,7 @@ class HybridVCS:
                 content = self.load_state(state_key)
                 if content:
                     return content
-            except:
+            except Exception:
                 continue
 
         # Fallback to getting version files
@@ -504,13 +506,13 @@ class HybridVCS:
             files_data = self.get_version(commit_hash)
             if files_data:
                 # Try to parse JSON content
-                for file_path, file_content in files_data.items():
-                    if file_path.endswith('.json'):
-                        try:
-                            return json.loads(file_content)
-                        except:
-                            continue
-        except:
+                for file_content in files_data:
+                    try:
+                        parsed: Dict[str, Any] = json.loads(file_content.decode('utf-8'))
+                        return parsed
+                    except Exception:
+                        continue
+        except Exception:
             pass
 
         return {}
@@ -535,5 +537,5 @@ class HybridVCS:
         """Cleanup when the object is destroyed."""
         try:
             self.cleanup()
-        except:
+        except Exception:
             pass  # Ignore errors during cleanup

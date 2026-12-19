@@ -100,7 +100,8 @@ class DatabaseManager:
         with self.get_connection() as conn:
             cursor = conn.cursor()
             cursor.execute(query, params)
-            return cursor.fetchall()
+            rows: List[tuple] = cursor.fetchall()
+            return rows
 
     def execute_write(self, query: str, params: tuple = ()) -> None:
         """

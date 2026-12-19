@@ -192,7 +192,7 @@ comet-browser-extension/
 ### Common Issues
 
 1. **"VCS server not connected"**
-   - Ensure Hybrid VCS backend is running on localhost:8080
+   - Ensure Hybrid VCS backend is running on localhost:8081
    - Check firewall settings
    - Verify CORS configuration
 

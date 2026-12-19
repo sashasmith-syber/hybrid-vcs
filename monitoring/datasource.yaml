@@ -11,7 +11,7 @@ datasources:
     database: postgres
     user: postgres
     secureJsonData:
-      password: your-super-secret-and-long-postgres-password
+      password: ${POSTGRES_PASSWORD}
     jsonData:
       sslmode: disable
       maxOpenConns: 100

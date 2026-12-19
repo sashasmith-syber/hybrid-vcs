@@ -1,23 +1,27 @@
 # Makefile for Hybrid VCS project
 
-.PHONY: help init install install-dev test test-cov lint format clean build upload docs serve-docs serve-slides status
+.PHONY: help init install install-dev test test-cov lint format dev ci-test package-extension clean build upload docs serve-docs serve-slides status
 
 # Default target
 help:
 	@echo "Available targets:"
 	@echo "  init          - Set up development environment (venv + dependencies)"
+	@echo "  install-dev   - Install package in editable mode with dev and docs extras"
 	@echo "  run           - Start backend server in development mode"
 	@echo "  run-local     - Start backend server with hot reload"
 	@echo "  test          - Run tests"
 	@echo "  test-cov      - Run tests with coverage"
 	@echo "  lint          - Run linting (flake8, mypy)"
 	@echo "  format        - Format code (black, isort)"
+	@echo "  dev           - Run format, lint, and test"
+	@echo "  ci-test       - Run lint, manifest validation, and test"
+	@echo "  package-extension - Build deterministic browser extension ZIP"
 	@echo "  status        - Show production readiness dashboard"
 	@echo "  reset-db      - Reset development database"
 	@echo "  serve-slides  - Serve Reveal.js slides locally"
 	@echo "  clean         - Clean build artifacts"
 	@echo "  build         - Build distribution packages"
-	@echo "  upload        - Upload to PyPI (requires credentials)"
+	@echo "  upload        - Manual Twine upload (prefer PyPI Trusted Publishing via v* tag)"
 
 # Development environment setup
 init:
@@ -31,6 +35,9 @@ init:
 	pip install -e ".[dev,docs]"
 	@echo "✅ Development environment ready!"
 	@echo "Run: source .venv/bin/activate"
+
+install-dev:
+	pip install -e ".[dev,docs]"
 
 # Server startup
 run:
@@ -58,6 +65,14 @@ lint:
 format:
 	. .venv/bin/activate && black hybrid_vcs/ tests/ examples/
 	. .venv/bin/activate && isort hybrid_vcs/ tests/ examples/
+
+dev: format lint test
+
+ci-test: lint test
+	python scripts/package_extension.py --validate-only
+
+package-extension:
+	python scripts/package_extension.py
 
 # Database management
 reset-db:

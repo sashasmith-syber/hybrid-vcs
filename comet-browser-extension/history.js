@@ -150,7 +150,7 @@ class CometVCSHistory {
             content = `
                 <h4>Webpage Details</h4>
                 <p><strong>Title:</strong> ${this.escapeHtml(item.title || 'Untitled')}</p>
-                <p><strong>URL:</strong> <a href="${item.url}" target="_blank">${this.escapeHtml(item.url)}</a></p>
+                <p><strong>URL:</strong> <a href="${this.safeUrl(item.url)}" target="_blank" rel="noopener noreferrer">${this.escapeHtml(item.url)}</a></p>
                 <p><strong>Description:</strong> ${this.escapeHtml(item.data?.metadata?.description || 'N/A')}</p>
                 <p><strong>Links:</strong> ${item.data?.metadata?.links_count || 0}</p>
                 <p><strong>Images:</strong> ${item.data?.metadata?.images_count || 0}</p>
@@ -165,7 +165,7 @@ class CometVCSHistory {
             content = `
                 <h4>Text Selection Details</h4>
                 <p><strong>Page:</strong> ${this.escapeHtml(item.title || 'Untitled')}</p>
-                <p><strong>URL:</strong> <a href="${item.url}" target="_blank">${this.escapeHtml(item.url)}</a></p>
+                <p><strong>URL:</strong> <a href="${this.safeUrl(item.url)}" target="_blank" rel="noopener noreferrer">${this.escapeHtml(item.url)}</a></p>
                 <p><strong>Length:</strong> ${item.data?.metadata?.length || 0} characters</p>
                 <div class="content-preview">
                     <strong>Selected Text:</strong><br>
@@ -178,8 +178,8 @@ class CometVCSHistory {
             content = `
                 <h4>Link Details</h4>
                 <p><strong>Text:</strong> ${this.escapeHtml(item.data?.text || 'N/A')}</p>
-                <p><strong>URL:</strong> <a href="${item.data?.url}" target="_blank">${this.escapeHtml(item.data?.url)}</a></p>
-                <p><strong>Page URL:</strong> <a href="${item.url}" target="_blank">${this.escapeHtml(item.url)}</a></p>
+             <p><strong>URL:</strong> <a href="${this.safeUrl(item.data?.url)}" target="_blank" rel="noopener noreferrer">${this.escapeHtml(item.data?.url)}</a></p>
+             <p><strong>Page URL:</strong> <a href="${this.safeUrl(item.url)}" target="_blank" rel="noopener noreferrer">${this.escapeHtml(item.url)}</a></p>
             `;
         }
 
@@ -195,7 +195,7 @@ class CometVCSHistory {
                 </div>
                 ${content}
                 <div style="margin-top: 20px; text-align: right;">
-                    <button onclick="this.closest('.modal').remove()" style="padding: 8px 16px; background: rgba(255,255,255,0.2); border: 1px solid rgba(255,255,255,0.3); border-radius: 4px; color: white; cursor: pointer;">Close</button>
+                    <button class="modal-close" type="button" style="padding: 8px 16px; background: rgba(255,255,255,0.2); border: 1px solid rgba(255,255,255,0.3); border-radius: 4px; color: white; cursor: pointer;">Close</button>
                 </div>
             </div>
         `;
@@ -231,6 +231,7 @@ class CometVCSHistory {
 
         modalContent.innerHTML = content;
         modal.appendChild(modalContent);
+        modalContent.querySelector('.modal-close')?.addEventListener('click', () => modal.remove());
 
         // Close modal when clicking outside
         modal.addEventListener('click', (e) => {
@@ -285,6 +286,15 @@ class CometVCSHistory {
         const div = document.createElement('div');
         div.textContent = text || '';
         return div.innerHTML;
+    }
+
+    safeUrl(value) {
+        try {
+            const url = new URL(value || '');
+            return /^https?:$/.test(url.protocol) ? this.escapeHtml(url.href) : '#';
+        } catch {
+            return '#';
+        }
     }
 }
 

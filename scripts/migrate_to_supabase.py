@@ -420,10 +420,22 @@ class MigrationManager:
         logger.info("All connections closed")
 
 
+def _expand_env_vars(value):
+    """Recursively expand ${VAR} placeholders in loaded JSON config."""
+    if isinstance(value, str):
+        expanded = os.path.expandvars(value)
+        return "" if expanded == value and value.startswith("${") and value.endswith("}") else expanded
+    if isinstance(value, dict):
+        return {k: _expand_env_vars(v) for k, v in value.items()}
+    if isinstance(value, list):
+        return [_expand_env_vars(item) for item in value]
+    return value
+
+
 def load_config(config_path: str = "config/supabase_config.json") -> Dict:
-    """Load configuration from file"""
+    """Load configuration from file with env var interpolation."""
     with open(config_path, 'r') as f:
-        return json.load(f)
+        return _expand_env_vars(json.load(f))
 
 
 def main():

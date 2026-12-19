@@ -74,7 +74,7 @@ class SpiderDeployer:
             },
             "deployment": {
                 "port": 8080,
-                "host": "localhost",
+                "host": "127.0.0.1",
                 "log_level": "INFO",
                 "database_path": "spider_deployment/data/spider.db"
             },
@@ -132,8 +132,8 @@ services:
       - ./spider_deployment/logs:/app/logs
       - ./spider_deployment/config:/app/config
     ports:
-      - "8080:8080"
-      - "9090:9090"
+      - "127.0.0.1:8080:8080"
+      - "127.0.0.1:9090:9090"
     environment:
       - PYTHONPATH=/app
     restart: unless-stopped
@@ -142,7 +142,7 @@ services:
     image: prom/prometheus:latest
     container_name: spider-prometheus
     ports:
-      - "9091:9090"
+      - "127.0.0.1:9091:9090"
     volumes:
       - ./prometheus.yml:/etc/prometheus/prometheus.yml
     depends_on:
@@ -152,9 +152,9 @@ services:
     image: grafana/grafana:latest
     container_name: spider-grafana
     ports:
-      - "3000:3000"
+      - "127.0.0.1:3000:3000"
     environment:
-      - GF_SECURITY_ADMIN_PASSWORD=admin
+      - GF_SECURITY_ADMIN_PASSWORD=${GF_SECURITY_ADMIN_PASSWORD}
     volumes:
       - grafana-storage:/var/lib/grafana
 
@@ -232,8 +232,8 @@ elif command -v docker &> /dev/null; then
     docker build -t spider-entity .
     docker run -d \
         --name spider-entity \
-        -p 8080:8080 \
-        -p 9090:9090 \
+        -p 127.0.0.1:8080:8080 \
+        -p 127.0.0.1:9090:9090 \
         -v $(pwd)/spider_deployment/data:/app/data \
         -v $(pwd)/spider_deployment/logs:/app/logs \
         -v $(pwd)/spider_deployment/config:/app/config \

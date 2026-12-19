@@ -417,14 +417,26 @@ class SupabaseSyncService:
         logger.info("All database connections closed")
 
 
+def _expand_env_vars(value: Any) -> Any:
+    """Recursively expand ${VAR} placeholders in loaded JSON config."""
+    if isinstance(value, str):
+        expanded = os.path.expandvars(value)
+        return "" if expanded == value and value.startswith("${") and value.endswith("}") else expanded
+    if isinstance(value, dict):
+        return {k: _expand_env_vars(v) for k, v in value.items()}
+    if isinstance(value, list):
+        return [_expand_env_vars(item) for item in value]
+    return value
+
+
 def load_config_from_file(config_path: str = "config/supabase_config.json") -> SyncConfig:
-    """Load sync configuration from JSON file"""
+    """Load sync configuration from JSON file with env var interpolation."""
     with open(config_path, 'r') as f:
-        config_data = json.load(f)
-    
-    # Get Supabase credentials from environment or config
-    supabase_url = os.getenv('SUPABASE_URL', config_data['supabase']['url'])
-    supabase_key = os.getenv('SUPABASE_SERVICE_ROLE_KEY', config_data['supabase']['service_role_key'])
+        config_data = _expand_env_vars(json.load(f))
+
+    # Get Supabase credentials from environment or interpolated config
+    supabase_url = os.getenv('SUPABASE_URL') or config_data['supabase']['url']
+    supabase_key = os.getenv('SUPABASE_SERVICE_ROLE_KEY') or config_data['supabase']['service_role_key']
     
     sync_settings = config_data.get('sync_settings', {})
     

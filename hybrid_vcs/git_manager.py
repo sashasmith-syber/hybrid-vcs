@@ -104,7 +104,7 @@ class GitManager:
             return self.repo.active_branch.name
         except (ValueError, TypeError):
             # Unborn HEAD (fresh repo, no commits) or detached HEAD
-            return self.repo.git.symbolic_ref("--short", "HEAD")
+            return str(self.repo.git.symbolic_ref("--short", "HEAD"))
 
     def list_branches(self) -> list:
         """

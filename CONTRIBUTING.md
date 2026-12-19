@@ -14,7 +14,7 @@ Thank you for your interest in contributing to Hybrid VCS! This document provide
 
 1. **Clone the repository:**
    ```bash
-   git clone https://github.com/your-org/hybrid-vcs.git
+   git clone https://github.com/sashasmith-syber/hybrid-vcs.git
    cd hybrid-vcs
    ```
 

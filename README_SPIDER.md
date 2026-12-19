@@ -106,7 +106,9 @@ deploy_spider.py
 - **Status**: `http://localhost:8080/status`
 
 ### Grafana Dashboard
-Access at `http://localhost:3000` (admin/admin)
+Access at `http://127.0.0.1:3000`.
+
+> **Security Warning:** Bind Grafana to `127.0.0.1` only (never `0.0.0.0`) and change the default `admin/admin` credentials immediately by setting `GF_SECURITY_ADMIN_PASSWORD` before starting Docker Compose.
 
 ## Storage Structure
 
@@ -124,17 +126,19 @@ spider_deployment/
     └── .git/             # VCS repository
 ```
 
-## API Endpoints
+## API Endpoints *(Planned / Target API — not yet implemented in `spider_entity.py`)*
+
+> **Security Note:** State-changing crawl endpoints must use `POST` (never `GET`), bind to `127.0.0.1`, and require a local `Authorization: Bearer <token>` header and/or strict `Origin` validation to prevent browser CSRF against `localhost:8080`.
 
 ### REST API
-- `GET /api/crawl/start` - Start crawling
-- `GET /api/crawl/stop` - Stop crawling
+- `POST /api/crawl/start` - Start crawling (requires local bearer token / `Origin` check)
+- `POST /api/crawl/stop` - Stop crawling (requires local bearer token / `Origin` check)
 - `GET /api/status` - Get crawler status
 - `GET /api/metrics` - Get performance metrics
-- `POST /api/config` - Update configuration
+- `POST /api/config` - Update configuration (requires local bearer token / `Origin` check)
 
 ### WebSocket
-- `ws://localhost:8080/ws` - Real-time updates
+- `ws://127.0.0.1:8080/ws` - Real-time updates
 
 ## Advanced Usage
 

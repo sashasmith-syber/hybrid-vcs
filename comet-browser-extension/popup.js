@@ -43,29 +43,7 @@ class CometVCSPopup {
     async saveCurrentPage() {
         this.showLoading(true);
         try {
-            const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-
-            // Get page content
-            const result = await chrome.scripting.executeScript({
-                target: { tabId: tab.id },
-                function: () => {
-                    return {
-                        title: document.title,
-                        url: window.location.href,
-                        content: document.documentElement.outerHTML,
-                        textContent: document.body ? document.body.innerText : '',
-                        timestamp: new Date().toISOString()
-                    };
-                }
-            });
-
-            const pageData = result[0].result;
-
-            // Save to VCS
-            const response = await this.sendMessage({
-                action: 'savePage',
-                data: pageData
-            });
+            const response = await this.sendMessage({ action: 'capturePage' });
 
             if (response && response.success) {
                 this.showStatus('Success', `Page saved with commit: ${response.commitHash.slice(0, 8)}`, 'success');
@@ -85,46 +63,7 @@ class CometVCSPopup {
     async saveSelection() {
         this.showLoading(true);
         try {
-            const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-
-            // Get selected text
-            const result = await chrome.scripting.executeScript({
-                target: { tabId: tab.id },
-                function: () => {
-                    const selection = window.getSelection();
-                    if (!selection.rangeCount) return null;
-
-                    const range = selection.getRangeAt(0);
-                    const selectedText = selection.toString();
-
-                    if (!selectedText.trim()) return null;
-
-                    // Get context around selection
-                    const container = range.commonAncestorContainer;
-                    const element = container.nodeType === Node.TEXT_NODE ? container.parentElement : container;
-
-                    return {
-                        text: selectedText,
-                        url: window.location.href,
-                        title: document.title,
-                        context: element.outerHTML || element.textContent,
-                        timestamp: new Date().toISOString()
-                    };
-                }
-            });
-
-            const selectionData = result[0].result;
-
-            if (!selectionData) {
-                this.showStatus('Warning', 'No text selected', 'error');
-                return;
-            }
-
-            // Save to VCS
-            const response = await this.sendMessage({
-                action: 'saveSelection',
-                data: selectionData
-            });
+            const response = await this.sendMessage({ action: 'captureSelection' });
 
             if (response && response.success) {
                 this.showStatus('Success', `Selection saved with commit: ${response.commitHash.slice(0, 8)}`, 'success');

@@ -36,7 +36,7 @@ setup(
     description="A version control system combining Git with SQLite for state management",
     long_description=read_readme(),
     long_description_content_type="text/markdown",
-    url="https://github.com/your-org/hybrid-vcs",
+    url="https://github.com/sashasmith-syber/hybrid-vcs",
     packages=find_packages(),
     classifiers=[
         "Development Status :: 4 - Beta",
@@ -78,8 +78,8 @@ setup(
     zip_safe=False,
     keywords="version-control git sqlite compression zstandard vcs",
     project_urls={
-        "Bug Reports": "https://github.com/your-org/hybrid-vcs/issues",
-        "Source": "https://github.com/your-org/hybrid-vcs",
+        "Bug Reports": "https://github.com/sashasmith-syber/hybrid-vcs/issues",
+        "Source": "https://github.com/sashasmith-syber/hybrid-vcs",
         "Documentation": "https://hybrid-vcs.readthedocs.io/",
     },
 )

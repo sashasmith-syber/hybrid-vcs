@@ -1,445 +1,143 @@
-// Comet Browser VCS Extension - Background Script (Service Worker)
+// Comet VCS service worker. The worker is the only extension-to-VCS network boundary.
 
-class CometVCSBackground {
-    constructor() {
-        this.vcsEndpoint = 'http://localhost:8081';
-        this.init();
-    }
+import { isAllowedVcsEndpoint } from './security.js';
 
-    init() {
-        // Handle extension installation
-        chrome.runtime.onInstalled.addListener(this.onInstalled.bind(this));
+const DEFAULT_ENDPOINT = 'http://localhost:8081';
+const REQUEST_TIMEOUT_MS = 10000;
+const MAX_JSON_BYTES = 12 * 1024 * 1024;
 
-        // Handle messages from popup and content scripts
-        chrome.runtime.onMessage.addListener(this.onMessage.bind(this));
-
-        // Handle keyboard shortcuts
-        chrome.commands.onCommand.addListener(this.onCommand.bind(this));
-
-        // Handle context menu clicks
-        chrome.contextMenus.onClicked.addListener(this.onContextMenuClick.bind(this));
-
-        console.log('Comet VCS Extension background script loaded');
-    }
-
-    onInstalled(details) {
-        if (details.reason === 'install') {
-            // Create context menu items
-            chrome.contextMenus.create({
-                id: 'save-page',
-                title: 'Save Page to VCS',
-                contexts: ['page']
-            });
-
-            chrome.contextMenus.create({
-                id: 'save-selection',
-                title: 'Save Selection to VCS',
-                contexts: ['selection']
-            });
-
-            chrome.contextMenus.create({
-                id: 'save-link',
-                title: 'Save Link to VCS',
-                contexts: ['link']
-            });
-
-            // Set default settings
-            chrome.storage.sync.set({
-                vcsEndpoint: this.vcsEndpoint,
-                autoSave: false,
-                compressionLevel: 6,
-                maxFileSize: 10 * 1024 * 1024 // 10MB
-            });
-        }
-    }
-
-    async onMessage(message, sender, sendResponse) {
-        try {
-            switch (message.action) {
-                case 'checkStatus':
-                    sendResponse(await this.checkVCSStatus());
-                    break;
-
-                case 'savePage':
-                    sendResponse(await this.savePage(message.data));
-                    break;
-
-                case 'saveSelection':
-                    sendResponse(await this.saveSelection(message.data));
-                    break;
-
-                case 'getHistory':
-                    sendResponse(await this.getHistory());
-                    break;
-
-                case 'getVersions':
-                    sendResponse(await this.getVersions(message.commitHash));
-                    break;
-
-                default:
-                    sendResponse({ error: 'Unknown action' });
-            }
-        } catch (error) {
-            console.error('Background message error:', error);
-            sendResponse({ error: error.message });
-        }
-
-        return true; // Keep message channel open for async response
-    }
-
-    onCommand(command) {
-        switch (command) {
-            case 'save-page':
-                this.saveCurrentPage();
-                break;
-            case 'version-selection':
-                this.saveCurrentSelection();
-                break;
-        }
-    }
-
-    onContextMenuClick(info, tab) {
-        // Check if we're on a restricted page (chrome://, file://, etc.)
-        if (tab.url && (tab.url.startsWith('chrome://') ||
-                       tab.url.startsWith('chrome-extension://') ||
-                       tab.url.startsWith('file://') ||
-                       tab.url.startsWith('about:'))) {
-            console.warn('Context menu action blocked on restricted page:', tab.url);
-            return;
-        }
-
-        switch (info.menuItemId) {
-            case 'save-page':
-                this.savePageFromTab(tab);
-                break;
-            case 'save-selection':
-                this.saveSelectionFromInfo(info, tab);
-                break;
-            case 'save-link':
-                this.saveLink(info, tab);
-                break;
-        }
-    }
-
-    async checkVCSStatus() {
-        try {
-            const controller = new AbortController();
-            const timeoutId = setTimeout(() => controller.abort(), 5000); // 5 second timeout
-
-            const response = await fetch(`${this.vcsEndpoint}/health`, {
-                method: 'GET',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
-                signal: controller.signal
-            });
-
-            clearTimeout(timeoutId);
-
-            if (response.ok) {
-                return { connected: true, status: 'healthy' };
-            } else {
-                return { connected: false, status: 'unhealthy' };
-            }
-        } catch (error) {
-            console.error('VCS status check failed:', error);
-            if (error.name === 'AbortError') {
-                return { connected: false, error: 'Connection timeout (5s)' };
-            }
-            return { connected: false, error: error.message };
-        }
-    }
-
-    async savePage(pageData) {
-        try {
-            const controller = new AbortController();
-            const timeoutId = setTimeout(() => controller.abort(), 10000); // 10 second timeout
-
-            const response = await fetch(`${this.vcsEndpoint}/api/save-page`, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
-                signal: controller.signal,
-                body: JSON.stringify({
-                    title: pageData.title,
-                    url: pageData.url,
-                    content: pageData.content,
-                    textContent: pageData.textContent,
-                    timestamp: pageData.timestamp,
-                    metadata: {
-                        userAgent: navigator.userAgent,
-                        viewport: { width: window.innerWidth, height: window.innerHeight },
-                        referrer: document.referrer
-                    }
-                })
-            });
-
-            clearTimeout(timeoutId);
-
-            if (!response.ok) {
-                throw new Error(`HTTP ${response.status}: ${response.statusText}`);
-            }
-
-            const result = await response.json();
-            return {
-                success: true,
-                commitHash: result.commit_hash,
-                message: 'Page saved successfully'
-            };
-
-        } catch (error) {
-            console.error('Save page error:', error);
-            throw new Error(`Failed to save page: ${error.message}`);
-        }
-    }
-
-    async saveSelection(selectionData) {
-        try {
-            const controller = new AbortController();
-            const timeoutId = setTimeout(() => controller.abort(), 10000); // 10 second timeout
-
-            const response = await fetch(`${this.vcsEndpoint}/api/save-selection`, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
-                signal: controller.signal,
-                body: JSON.stringify({
-                    text: selectionData.text,
-                    url: selectionData.url,
-                    title: selectionData.title,
-                    context: selectionData.context,
-                    timestamp: selectionData.timestamp,
-                    metadata: {
-                        selectionLength: selectionData.text.length,
-                        contextType: 'text'
-                    }
-                })
-            });
-
-            clearTimeout(timeoutId);
-
-            if (!response.ok) {
-                throw new Error(`HTTP ${response.status}: ${response.statusText}`);
-            }
-
-            const result = await response.json();
-            return {
-                success: true,
-                commitHash: result.commit_hash,
-                message: 'Selection saved successfully'
-            };
-
-        } catch (error) {
-            console.error('Save selection error:', error);
-            throw new Error(`Failed to save selection: ${error.message}`);
-        }
-    }
-
-    async getHistory() {
-        try {
-            const controller = new AbortController();
-            const timeoutId = setTimeout(() => controller.abort(), 8000); // 8 second timeout
-
-            const response = await fetch(`${this.vcsEndpoint}/api/history`, {
-                method: 'GET',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
-                signal: controller.signal
-            });
-
-            clearTimeout(timeoutId);
-
-            if (!response.ok) {
-                throw new Error(`HTTP ${response.status}: ${response.statusText}`);
-            }
-
-            const result = await response.json();
-            return {
-                success: true,
-                history: result.history
-            };
-
-        } catch (error) {
-            console.error('Get history error:', error);
-            throw new Error(`Failed to get history: ${error.message}`);
-        }
-    }
-
-    async getVersions(commitHash) {
-        try {
-            const response = await fetch(`${this.vcsEndpoint}/api/versions/${commitHash}`, {
-                method: 'GET',
-                headers: {
-                    'Content-Type': 'application/json'
-                }
-            });
-
-            if (!response.ok) {
-                throw new Error(`HTTP ${response.status}: ${response.statusText}`);
-            }
-
-            const result = await response.json();
-            return {
-                success: true,
-                versions: result.versions
-            };
-
-        } catch (error) {
-            console.error('Get versions error:', error);
-            throw new Error(`Failed to get versions: ${error.message}`);
-        }
-    }
-
-    async saveCurrentPage() {
-        try {
-            const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-            await this.savePageFromTab(tab);
-        } catch (error) {
-            console.error('Save current page error:', error);
-        }
-    }
-
-    async saveCurrentSelection() {
-        try {
-            const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-
-            const result = await chrome.scripting.executeScript({
-                target: { tabId: tab.id },
-                function: () => {
-                    const selection = window.getSelection();
-                    return selection.toString().trim();
-                }
-            });
-
-            if (result[0].result) {
-                // Save the selection
-                const selectionData = {
-                    text: result[0].result,
-                    url: tab.url,
-                    title: tab.title,
-                    timestamp: new Date().toISOString()
-                };
-
-                await this.saveSelection(selectionData);
-
-                // Show notification
-                chrome.notifications.create({
-                    type: 'basic',
-                    iconUrl: chrome.runtime.getURL('icons/icon128.png'),
-                    title: 'Selection Saved',
-                    message: 'Selected text has been versioned to VCS'
-                });
-            }
-        } catch (error) {
-            console.error('Save current selection error:', error);
-        }
-    }
-
-    async savePageFromTab(tab) {
-        try {
-            const result = await chrome.scripting.executeScript({
-                target: { tabId: tab.id },
-                function: () => {
-                    const content = document.documentElement.outerHTML;
-                    const textContent = document.body ? document.body.innerText : '';
-
-                    // Check for excessively large content (memory safety)
-                    const MAX_CONTENT_SIZE = 50 * 1024 * 1024; // 50MB limit
-                    if (content.length > MAX_CONTENT_SIZE) {
-                        console.warn('Page content too large, truncating:', content.length);
-                        return {
-                            title: document.title,
-                            url: window.location.href,
-                            content: content.substring(0, MAX_CONTENT_SIZE) + '<!-- CONTENT TRUNCATED -->',
-                            textContent: textContent.substring(0, 1024 * 1024), // 1MB text limit
-                            timestamp: new Date().toISOString(),
-                            truncated: true
-                        };
-                    }
-
-                    return {
-                        title: document.title,
-                        url: window.location.href,
-                        content: content,
-                        textContent: textContent,
-                        timestamp: new Date().toISOString()
-                    };
-                }
-            });
-
-            await this.savePage(result[0].result);
-
-            chrome.notifications.create({
-                type: 'basic',
-                iconUrl: chrome.runtime.getURL('icons/icon128.png'),
-                title: 'Page Saved',
-                message: `${tab.title} has been versioned to VCS`
-            });
-
-        } catch (error) {
-            console.error('Save page from tab error:', error);
-        }
-    }
-
-    async saveSelectionFromInfo(info, tab) {
-        try {
-            const selectionData = {
-                text: info.selectionText,
-                url: info.pageUrl,
-                title: tab.title,
-                timestamp: new Date().toISOString()
-            };
-
-            await this.saveSelection(selectionData);
-
-            chrome.notifications.create({
-                type: 'basic',
-                iconUrl: chrome.runtime.getURL('icons/icon128.png'),
-                title: 'Selection Saved',
-                message: 'Selected text has been versioned to VCS'
-            });
-
-        } catch (error) {
-            console.error('Save selection from info error:', error);
-        }
-    }
-
-    async saveLink(info, tab) {
-        try {
-            const linkData = {
-                url: info.linkUrl,
-                pageUrl: info.pageUrl,
-                title: tab.title || 'Link',
-                text: info.linkUrl,
-                timestamp: new Date().toISOString(),
-                type: 'link'
-            };
-
-            const response = await fetch(`${this.vcsEndpoint}/api/save-link`, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify(linkData)
-            });
-
-            if (response.ok) {
-                chrome.notifications.create({
-                    type: 'basic',
-                    iconUrl: chrome.runtime.getURL('icons/icon128.png'),
-                    title: 'Link Saved',
-                    message: 'Link has been versioned to VCS'
-                });
-            }
-
-        } catch (error) {
-            console.error('Save link error:', error);
-        }
-    }
+async function getEndpoint() {
+  const { vcsEndpoint = DEFAULT_ENDPOINT } = await chrome.storage.sync.get('vcsEndpoint');
+  if (!isAllowedVcsEndpoint(vcsEndpoint)) throw new Error('VCS endpoint must be localhost:8081');
+  return vcsEndpoint;
 }
 
-// Initialize the background script
-new CometVCSBackground();
+async function request(path, options = {}) {
+  const endpoint = await getEndpoint();
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+  try {
+    const response = await fetch(`${endpoint}${path}`, {
+      ...options,
+      signal: controller.signal,
+      headers: { Accept: 'application/json', 'Content-Type': 'application/json', ...(options.headers || {}) }
+    });
+    if (!response.ok) throw new Error(`VCS returned HTTP ${response.status}`);
+    return await response.json();
+  } catch (error) {
+    if (error.name === 'AbortError') throw new Error('VCS request timed out');
+    throw error;
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
+async function extract(tabId, action) {
+  try {
+    return await chrome.tabs.sendMessage(tabId, { action });
+  } catch {
+    await chrome.scripting.executeScript({ target: { tabId }, files: ['content.js'] });
+    return await chrome.tabs.sendMessage(tabId, { action });
+  }
+}
+
+async function activeTab() {
+  const [tab] = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
+  if (!tab?.id) throw new Error('No active tab');
+  return tab;
+}
+
+async function save(kind, data) {
+  const serialized = JSON.stringify(data);
+  if (new TextEncoder().encode(serialized).byteLength > MAX_JSON_BYTES) {
+    throw new Error('Capture exceeds the 12 MB safety limit');
+  }
+  const result = await request(`/api/save-${kind}`, { method: 'POST', body: serialized });
+  return { success: true, commitHash: result.commit_hash, message: result.message };
+}
+
+async function notify(title, message) {
+  await chrome.notifications.create({
+    type: 'basic',
+    iconUrl: chrome.runtime.getURL('icons/icon128.png'),
+    title,
+    message
+  });
+}
+
+async function handleAction(message) {
+  if (message.action === 'checkStatus') {
+    const result = await request('/health');
+    return { connected: result.status === 'healthy', status: result.status };
+  }
+  if (message.action === 'getHistory') {
+    return { success: true, history: (await request('/api/history')).history || [] };
+  }
+  if (message.action === 'savePage' || message.action === 'saveSelection') {
+    return await save(message.action === 'savePage' ? 'page' : 'selection', message.data);
+  }
+  if (message.action === 'capturePage' || message.action === 'captureSelection') {
+    const tab = await activeTab();
+    if (!/^https?:$/.test(new URL(tab.url || '').protocol)) throw new Error('Page is not capturable');
+    const action = message.action === 'capturePage' ? 'getPageContent' : 'getSelectedContent';
+    const data = await extract(tab.id, action);
+    if (!data || data.error) throw new Error(data?.error || 'Nothing selected');
+    const result = await save(action === 'getPageContent' ? 'page' : 'selection', data);
+    await notify('Comet VCS', action === 'getPageContent' ? 'Page saved' : 'Selection saved');
+    return result;
+  }
+  throw new Error('Unknown action');
+}
+
+chrome.runtime.onInstalled.addListener(async () => {
+  await chrome.storage.sync.set({ vcsEndpoint: DEFAULT_ENDPOINT });
+  for (const item of [
+    { id: 'save-page', title: 'Save Page to VCS', contexts: ['page'] },
+    { id: 'save-selection', title: 'Save Selection to VCS', contexts: ['selection'] },
+    { id: 'save-link', title: 'Save Link to VCS', contexts: ['link'] }
+  ]) {
+    try { await chrome.contextMenus.create(item); } catch { /* already exists on update */ }
+  }
+});
+
+chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+  (async () => {
+    try {
+      if (sender.id !== chrome.runtime.id || sender.tab) throw new Error('Unauthorized message source');
+      sendResponse(await handleAction(message));
+    } catch (error) {
+      sendResponse({ error: error.message });
+    }
+  })();
+  return true;
+});
+
+chrome.commands.onCommand.addListener(async (command) => {
+  try {
+    const tab = await activeTab();
+    const data = await extract(tab.id, command === 'save-page' ? 'getPageContent' : 'getSelectedContent');
+    if (!data || data.error) throw new Error(data?.error || 'Nothing selected');
+    await save(command === 'save-page' ? 'page' : 'selection', data);
+    await notify('Comet VCS', command === 'save-page' ? 'Page saved' : 'Selection saved');
+  } catch (error) {
+    console.error('Shortcut capture failed:', error);
+  }
+});
+
+chrome.contextMenus.onClicked.addListener(async (info, tab) => {
+  try {
+    if (!tab?.id || !/^https?:$/.test(new URL(tab.url || '').protocol)) throw new Error('Page is not capturable');
+    if (info.menuItemId === 'save-link') {
+      await save('link', { url: info.linkUrl, pageUrl: info.pageUrl, title: tab.title, text: info.selectionText || info.linkUrl, timestamp: new Date().toISOString() });
+    } else {
+      const action = info.menuItemId === 'save-page' ? 'getPageContent' : 'getSelectedContent';
+      const data = await extract(tab.id, action);
+      if (!data || data.error) throw new Error(data?.error || 'Nothing selected');
+      await save(action === 'getPageContent' ? 'page' : 'selection', data);
+    }
+    await notify('Comet VCS', 'Capture saved to Hybrid VCS');
+  } catch (error) {
+    console.error('Context capture failed:', error);
+    await notify('Comet VCS', error.message);
+  }
+});

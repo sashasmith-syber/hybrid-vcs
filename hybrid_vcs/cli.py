@@ -253,7 +253,7 @@ def main():
     # Server command
     server_parser = subparsers.add_parser("server", help="Start web server for browser extension")
     server_parser.add_argument("--host", default="localhost", help="Server host (default: localhost)")
-    server_parser.add_argument("--port", type=int, default=8080, help="Server port (default: 8080)")
+    server_parser.add_argument("--port", type=int, default=8081, help="Server port (default: 8081)")
     server_parser.set_defaults(func=cmd_server)
     
     args = parser.parse_args()

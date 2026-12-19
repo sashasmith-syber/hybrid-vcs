@@ -9,15 +9,14 @@ A powerful browser extension that integrates with the Hybrid VCS system to enabl
 - 🔗 **Save Links**: Version URLs and link information
 - ⌨️ **Keyboard Shortcuts**: Quick save with `Ctrl+Shift+S` (page) and `Ctrl+Shift+V` (selection)
 - 📱 **Context Menus**: Right-click to save content from any webpage
-- 📊 **Visual Indicators**: Subtle VCS active indicators on web pages
-- 🔄 **Real-time Sync**: Automatic synchronization with Hybrid VCS backend
+- 🔄 **Local Sync**: Captures are sent only to the local Hybrid VCS API
 - 🎨 **Modern UI**: Beautiful gradient interface with smooth animations
 
 ## Installation
 
 ### Prerequisites
 
-1. **Hybrid VCS Backend**: Ensure the Hybrid VCS server is running on `http://localhost:8080`
+1. **Hybrid VCS Backend**: Ensure the Hybrid VCS server is running on `http://localhost:8081`
    ```bash
    cd ../  # Go to hybrid-vcs-project root
    python -m hybrid_vcs.cli init
@@ -72,20 +71,24 @@ A powerful browser extension that integrates with the Hybrid VCS system to enabl
 
 ### Advanced Features
 
-- **Automatic Content Detection**: The extension intelligently extracts readable content, metadata, and structured data
-- **Link Analysis**: Captures all links on a page with visibility and context information
-- **Image Metadata**: Extracts image information including dimensions and alt text
-- **User Interaction Tracking**: Monitors selections and form inputs for potential versioning
+- **Read-only extraction**: Page access is injected only after an operator action; no page script runs automatically.
+- **Secret redaction**: Common API keys, bearer tokens, and password-like values are redacted before persistence.
+- **Size limits**: Captures are capped at 12 MB end-to-end.
 
 ## Configuration
 
 ### Extension Settings
 
 Access settings through the extension popup:
-- **VCS Endpoint**: Configure the Hybrid VCS server URL (default: `http://localhost:8080`)
-- **Auto-save**: Automatically save pages on certain triggers
-- **Compression Level**: Set Zstandard compression level for content
-- **Max File Size**: Limit maximum content size for versioning
+- **VCS Endpoint**: Fixed to the local `http://localhost:8081` service in this secure build.
+
+### Security model
+
+- The extension has no `<all_urls>` permission and no static content script.
+- Network access is restricted to `http://localhost:8081`.
+- The service worker is the only extension-to-VCS network boundary.
+- The API accepts requests without an `Origin` for local CLI use, or from `chrome-extension://` origins only.
+- Page HTML is treated as untrusted data and never rendered as executable markup by the capture path.
 
 ### Keyboard Shortcuts
 
@@ -145,6 +148,7 @@ comet-browser-extension/
 ├── popup.js              # Popup logic
 ├── background.js         # Background service worker
 ├── content.js            # Content script for web pages
+├── security.js           # Endpoint allowlist and redaction helpers
 ├── icons/                # Extension icons
 │   ├── icon.svg          # Source SVG icon
 │   └── icon{16,32,48,128}.png  # Generated PNG icons
@@ -188,7 +192,7 @@ comet-browser-extension/
 ### Common Issues
 
 1. **"VCS server not connected"**
-   - Ensure Hybrid VCS backend is running on localhost:8080
+   - Ensure Hybrid VCS backend is running on localhost:8081
    - Check firewall settings
    - Verify CORS configuration
 

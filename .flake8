@@ -12,3 +12,5 @@ exclude =
     .venv-1,
     .tox,
     hybrid-vcs
+per-file-ignores =
+    hybrid_vcs/web_server.py:W292
